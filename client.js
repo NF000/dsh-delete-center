@@ -40,7 +40,7 @@ window.__ModuleLoader__.load({
       'error.unsupportedStorage': '当前会话存储后端不支持文件删除（只支持 JSONL 会话存储）。',
       'error.unexpectedSessionPath': '会话日志目录校验失败，没有删除文件。',
       'error.badRequest': '请求参数不完整。',
-      'error.workspacePartial': '已永久删除 {count} 个会话，但删除后续会话时失败：{message}。工作区登记仍保留，可以重试。',
+      'error.workspacePartial': '已永久删除 {count} 个会话，但删除会话 {sessionId} 时失败：{message}。工作区登记仍保留，可以重试。',
       'error.workspaceRemovalPartial': '已永久删除全部 {count} 个会话，但移除工作区登记失败：{message}。',
       'error.localOnly': '删除只能从本机页面发起。',
       'toast.sessionDeleted': '已删除会话记录',
@@ -74,7 +74,7 @@ window.__ModuleLoader__.load({
       'error.unsupportedStorage': 'This session storage backend cannot be deleted here; only JSONL session storage is supported.',
       'error.unexpectedSessionPath': 'The session log directory failed its ownership check, so no files were deleted.',
       'error.badRequest': 'The request is incomplete.',
-      'error.workspacePartial': '{count} session histories were permanently deleted, but deleting a later session failed: {message}. The workspace remains and you can retry.',
+      'error.workspacePartial': '{count} session histories were permanently deleted, but deleting session {sessionId} failed: {message}. The workspace remains and you can retry.',
       'error.workspaceRemovalPartial': 'All {count} session histories were permanently deleted, but removing the workspace registration failed: {message}.',
       'error.localOnly': 'Deletion is available only from the local page.',
       'toast.sessionDeleted': 'Session history deleted',
@@ -125,7 +125,8 @@ window.__ModuleLoader__.load({
         const key = details.failedAt === 'workspace-removal'
           ? 'error.workspaceRemovalPartial'
           : 'error.workspacePartial'
-        return t(key, { count: String(count), message: detail })
+        const sessionId = typeof details.failedSessionId === 'string' ? details.failedSessionId : ''
+        return t(key, { count: String(count), message: detail, sessionId })
       }
       const key = ERROR_KEYS[code]
       if (key !== undefined) return t(key)
