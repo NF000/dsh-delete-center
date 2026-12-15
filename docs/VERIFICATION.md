@@ -105,3 +105,18 @@ inspection confirms `delete-center.session-menu.delete` is active in
 `sidebar.workspaces.session.menu.item`. The menu itself still could not be
 clicked or visually inspected from this session; blank session rows have no
 DSH row menu, so that entry is not available for them.
+
+## Follow-up: hide the deleted row immediately
+
+The first deletion code removed the archive marker for a cold session after its
+logs were gone. That let a stale Client session-list row come back into the
+sidebar even though the stored session no longer existed; a second delete then
+reported `session-not-found`.
+
+The Host now keeps the archive marker for both cold and live sessions. The
+archive write is what the Workspace archive stream uses to hide the row
+immediately, while the marker itself is harmless once the session log is gone.
+The Client's `session-not-found` message now also tells the user to refresh to
+clear any residual row. Host tests assert that a deleted session stays in
+`archivedSessionIds`, and that a failed delete still restores the prior archive
+state.
