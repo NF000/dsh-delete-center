@@ -1,0 +1,4 @@
+# One Host row; the same package also loads its Client half.
+- insert:
+    - id: dsh-delete-center
+      name: dsh-delete-center
