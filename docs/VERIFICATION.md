@@ -26,13 +26,13 @@ npm test
 Verified on 2026-12-15 against DSH `0.3.0-rc.2` in the active `desktop`
 profile:
 
-- `plugin_manager install_bundle` installed `D:\project\github\dsh-delete-center`
-  as a linked profile dependency; the result reported `application: applied`
-  with no warnings.
+- `plugin_manager install_bundle` installed the local checkout as a linked
+  profile dependency; the result reported `application: applied` with no
+  warnings.
 - `plugin_manager list_plugins` reports `include:dsh-delete-center` as enabled
   with `fiberPhase: active`.
 - `plugin_manager list_bundles` lists the profile bundle with version `0.1.0`
-  and source `link:D:\project\github\dsh-delete-center`.
+  and a link source to the local checkout.
 - Live Client slot inspection reports `shell.overlay` occupant
   `delete-center.dialog` (order 1000, active) and `contextMenu.icon` occupant
   `delete-center.trash` (active).
