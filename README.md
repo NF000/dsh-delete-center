@@ -9,11 +9,8 @@ destructive path without exposing it to agents.
 
 ## What it adds
 
-- **Session row button:** a hover trash button at the end of each session row
-  (on hover-capable pointers) opens the same confirmation dialog.
 - **Session menus:** `Delete session permanently…` / `永久删除会话…`
-  - Available from a session row's `…` menu, its right-click menu, and the open
-    session's header `…` menu.
+  - Available from a session row's right-click menu and its `…` menu.
 - **Workspace menu:** `Delete workspace and sessions permanently…` /
   `永久删除工作区及会话…`
   - Available from a workspace row's `…` menu and its right-click menu.
@@ -49,9 +46,8 @@ registration and keep its sessions.
 ## Usage
 
 1. Open the Plugins page and enable **Workspace and session deletion**.
-2. In the sidebar, hover a session row and click its trash button, or open the
-   row's `…` menu (or right-click the row) and choose **Delete session
-   permanently…**. The open session's header `…` menu offers the same action.
+2. In the sidebar, right-click a session row (or open its `…` menu) and choose
+   **Delete session permanently…**.
 3. To remove a project and its recorded sessions, open the workspace row's menu
    (or right-click it) and choose **Delete workspace and sessions
    permanently…**.
@@ -79,9 +75,8 @@ The labels are localized in Chinese and English.
   current account. Workspace deletion is not atomic: if one member fails, the
   earlier members stay deleted and the workspace registration remains; the
   dialog reports how many sessions were already removed.
-- **Blank sessions:** DSH hides a blank session row's `…` menu and quick
-  actions, so the row button and row menu are absent there. Use the open
-  session's header `…` menu to delete a blank session.
+- **Blank sessions:** DSH hides a blank session row's right-click menu and
+  `…` menu, so this plugin's session deletion is not available there.
 - **Attachments:** image attachments are content-addressed and shared across
   sessions, so their store is not purged.
 - **Other files:** session-owned directories containing files outside the
@@ -101,9 +96,9 @@ id before removing anything.
 
 The Client half registers:
 
-- three `contextMenus` contributions (`session`, `sessionHeader`, and
-  `workspace` targets);
-- a `sidebar.workspaces.session.row.action` hover button;
+- one `contextMenus` contribution (the `workspace` target);
+- one `sidebar.workspaces.session.menu.item` row (the session right-click and
+  `…` menus);
 - a `contextMenu.icon` trash glyph;
 - a `shell.overlay` confirmation dialog using DSH theme tokens and locale.
 

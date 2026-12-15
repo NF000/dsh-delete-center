@@ -20,7 +20,6 @@ window.__ModuleLoader__.load({
       'dialog.title.workspace': '永久删除工作区及会话',
       'dialog.desc': '此操作不可恢复，请确认目标后继续。',
       untitled: '未命名会话',
-      currentSession: '当前会话',
       'confirm.session': '永久删除会话',
       'confirm.workspace': '永久删除工作区及会话',
       cancel: '取消',
@@ -55,7 +54,6 @@ window.__ModuleLoader__.load({
       'dialog.title.workspace': 'Delete workspace and sessions permanently',
       'dialog.desc': 'This cannot be undone. Confirm the target to continue.',
       untitled: 'Untitled session',
-      currentSession: 'Current session',
       'confirm.session': 'Delete session permanently',
       'confirm.workspace': 'Delete workspace and sessions permanently',
       cancel: 'Cancel',
@@ -94,17 +92,6 @@ window.__ModuleLoader__.load({
       'missing-write-header': 'error.localOnly',
       'cross-origin': 'error.localOnly',
       'content-type': 'error.localOnly',
-    }
-
-    /** The write routes accept loopback pages only; hide the actions elsewhere. */
-    function isLocalPage() {
-      try {
-        const hostname = window.location?.hostname
-        return hostname === '127.0.0.1' || hostname === 'localhost'
-          || hostname === '::1' || hostname === '[::1]'
-      } catch {
-        return false
-      }
     }
 
     /**
@@ -305,34 +292,56 @@ window.__ModuleLoader__.load({
       }
     `
 
-    const ROW_CSS = `
-      .dsc-rowBtn {
-        flex: none;
-        display: inline-flex;
+    const MENU_CSS = `
+      .dsc-menuSep {
+        height: 0.5px;
+        margin: 3px 8px;
+        background: var(--dsw-alias-border-l2);
+      }
+      .dsc-menuItem {
+        display: flex;
         align-items: center;
-        justify-content: center;
-        width: 24px;
-        height: 24px;
-        margin: -4px;
+        gap: 6px;
+        width: 100%;
+        min-height: var(--dsh-menu-row-height, 32px);
+        padding: 6px 8px;
         border: none;
-        border-radius: var(--dsw-radius-xs, 4px);
-        padding: 0;
+        border-radius: var(--dsw-radius-md, 8px);
         background: transparent;
         cursor: pointer;
-        color: var(--dsw-alias-label-secondary);
+        font-size: 13px;
+        line-height: 20px;
+        color: var(--dsw-alias-state-error-primary);
+        text-align: left;
       }
-      .dsc-rowBtn > svg {
+      @media (hover: hover) {
+        .dsc-menuItem:hover {
+          background: var(--dsw-alias-interactive-bg-hover-danger, color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent));
+        }
+      }
+      .dsc-menuItem:focus-visible {
+        background: var(--dsw-alias-interactive-bg-hover-danger, color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent));
+        outline: none;
+      }
+      .dsc-menuIcon {
+        display: inline-flex;
+        flex: none;
+        width: 14px;
+        height: 14px;
+        align-items: center;
+        justify-content: center;
+        color: var(--dsw-alias-state-error-primary);
+      }
+      .dsc-menuIcon > svg {
         width: 14px;
         height: 14px;
       }
-      .dsc-rowBtn:focus-visible {
-        outline: 2px solid var(--dsw-alias-brand-primary);
-        outline-offset: -2px;
-      }
-      @media (hover: hover) {
-        .dsc-rowBtn:hover {
-          color: var(--dsw-alias-state-error-primary);
-        }
+      .dsc-menuLabel {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
     `
 
@@ -405,22 +414,26 @@ window.__ModuleLoader__.load({
       }))
     }
 
-    function SessionDeleteRowButton({ sessionId, displayTitle, t, store }) {
-      if (!isLocalPage()) return null
-      return h('button', {
-        type: 'button',
-        className: 'dsc-rowBtn',
-        title: t('dialog.title.session'),
-        'aria-label': t('dialog.title.session'),
-        onClick: (event) => {
-          event.stopPropagation()
-          store.open({
-            kind: 'session',
-            id: String(sessionId),
-            title: typeof displayTitle === 'string' ? displayTitle : '',
-          })
+    function SessionDeleteMenuItem({ sessionId, displayTitle, useMenuOpenState, t, store }) {
+      const [, setMenuOpen] = useMenuOpenState()
+      return h(React.Fragment, null,
+        h('style', null, MENU_CSS),
+        h('div', { className: 'dsc-menuSep', role: 'separator' }),
+        h('button', {
+          type: 'button',
+          role: 'menuitem',
+          className: 'dsc-menuItem',
+          onClick: () => {
+            setMenuOpen(false)
+            store.open({
+              kind: 'session',
+              id: String(sessionId),
+              title: typeof displayTitle === 'string' ? displayTitle : '',
+            })
+          },
         },
-      }, h(TrashIcon, { size: 14 }))
+        h('span', { className: 'dsc-menuIcon', 'aria-hidden': true }, h(TrashIcon, { size: 14 })),
+        h('span', { className: 'dsc-menuLabel' }, t('menu.session.delete'))))
     }
 
     function DeleteDialog({ target, t, notify, onClose }) {
@@ -431,9 +444,7 @@ window.__ModuleLoader__.load({
       const dialogRef = React.useRef(null)
       const cancelRef = React.useRef(null)
       const displayName = isSession
-        ? (target.title && target.title.trim() !== ''
-            ? target.title
-            : (target.fromHeader === true ? t('currentSession') : t('untitled')))
+        ? (target.title && target.title.trim() !== '' ? target.title : t('untitled'))
         : (target.title && target.title.trim() !== '' ? target.title : target.path)
       const title = t(isSession ? 'dialog.title.session' : 'dialog.title.workspace')
       const confirmLabel = t(isSession ? 'confirm.session' : 'confirm.workspace')
@@ -591,15 +602,14 @@ window.__ModuleLoader__.load({
 
     function DialogHost(props) {
       const target = React.useSyncExternalStore(props.store.subscribe, props.store.get, props.store.get)
-      return h(React.Fragment, null,
-        h('style', null, ROW_CSS),
-        target === null ? null : h(DeleteDialog, {
-          key: target.token,
-          target,
-          t: props.t,
-          notify: props.notify,
-          onClose: props.store.close,
-        }))
+      if (target === null) return null
+      return h(DeleteDialog, {
+        key: target.token,
+        target,
+        t: props.t,
+        notify: props.notify,
+        onClose: props.store.close,
+      })
     }
 
     return {
@@ -626,16 +636,16 @@ window.__ModuleLoader__.load({
           }),
         }, DialogHost))
 
-        const offRow = ctx.slots.inject('sidebar.workspaces.session.row.action', () => ctx.slots.register({
-          name: 'sidebar.workspaces.session.row.action',
-          id: 'delete-center.delete',
-          order: 300,
+        const offSessionMenu = ctx.slots.inject('sidebar.workspaces.session.menu.item', () => ctx.slots.register({
+          name: 'sidebar.workspaces.session.menu.item',
+          id: 'delete-center.session-menu.delete',
+          order: 500,
           locale: NS,
           inject: () => ({ t, store }),
-        }, SessionDeleteRowButton))
+        }, SessionDeleteMenuItem))
 
         ctx.effect(() => () => {
-          for (const off of [offRow, offOverlay, offIcon]) {
+          for (const off of [offSessionMenu, offOverlay, offIcon]) {
             if (typeof off !== 'function') continue
             try {
               off()
@@ -643,82 +653,29 @@ window.__ModuleLoader__.load({
               // A collapsed slot declaration has already released its row.
             }
           }
-        }, 'delete center: release the dialog, icon, and row action')
+        }, 'delete center: release the dialog, icon, and session menu row')
 
         ctx.effect(() => ctx.contextMenus.register({
           id: 'delete-center.workspace.delete',
           target: 'workspace',
           order: 350,
           observe: () => [ctx.locale],
-          resolve: (target) => {
-            if (!isLocalPage()) return []
-            return [{
-              id: 'delete',
-              label: t('menu.workspace.delete'),
-              icon: { key: ICON_KEY },
-              danger: true,
-              separatorBefore: true,
-              run: () => {
-                store.open({
-                  kind: 'workspace',
-                  id: String(target.workspaceId),
-                  title: typeof target.displayTitle === 'string' ? target.displayTitle : '',
-                  path: typeof target.path === 'string' ? target.path : '',
-                })
-              },
-            }]
-          },
+          resolve: (target) => [{
+            id: 'delete',
+            label: t('menu.workspace.delete'),
+            icon: { key: ICON_KEY },
+            danger: true,
+            separatorBefore: true,
+            run: () => {
+              store.open({
+                kind: 'workspace',
+                id: String(target.workspaceId),
+                title: typeof target.displayTitle === 'string' ? target.displayTitle : '',
+                path: typeof target.path === 'string' ? target.path : '',
+              })
+            },
+          }],
         }), 'delete center: workspace menu')
-
-        ctx.effect(() => ctx.contextMenus.register({
-          id: 'delete-center.session.delete',
-          target: 'session',
-          order: 650,
-          observe: () => [ctx.locale],
-          resolve: (target) => {
-            if (!isLocalPage()) return []
-            return [{
-              id: 'delete',
-              label: t('menu.session.delete'),
-              icon: { key: ICON_KEY },
-              danger: true,
-              separatorBefore: true,
-              afterContent: true,
-              run: () => {
-                store.open({
-                  kind: 'session',
-                  id: String(target.sessionId),
-                  title: typeof target.displayTitle === 'string' ? target.displayTitle : '',
-                })
-              },
-            }]
-          },
-        }), 'delete center: session menu')
-
-        ctx.effect(() => ctx.contextMenus.register({
-          id: 'delete-center.sessionHeader.delete',
-          target: 'sessionHeader',
-          order: 300,
-          observe: () => [ctx.locale],
-          resolve: (target) => {
-            if (!isLocalPage()) return []
-            return [{
-              id: 'delete',
-              label: t('menu.session.delete'),
-              icon: { key: ICON_KEY },
-              danger: true,
-              separatorBefore: true,
-              run: () => {
-                store.open({
-                  kind: 'session',
-                  id: String(target.sessionId),
-                  title: '',
-                  fromHeader: true,
-                })
-              },
-            }]
-          },
-        }), 'delete center: session header menu')
       },
     }
   },

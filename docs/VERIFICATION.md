@@ -18,10 +18,9 @@ npm test
   workspace cascade and its partial-result reporting, loopback request guard,
   and serialized request handling.
 - Client tests load `client.js` through a stubbed module loader and verify the
-  three context-menu contributions (`session`, `sessionHeader`, `workspace`),
-  the session-row hover button registration, icon registration, overlay
-  registration, locale dictionaries, dialog store handoff, and local-page
-  gating.
+  workspace context-menu contribution, the session right-click/`…` row slot,
+  the row component's menu dismissal and dialog store handoff, icon
+  registration, overlay registration, and locale dictionaries.
 
 ## Running installation
 
@@ -37,9 +36,9 @@ profile:
   and a link source to the local checkout.
 - Live Client slot inspection reports `shell.overlay` occupant
   `delete-center.dialog` (order 1000, active) and `contextMenu.icon` occupant
-  `delete-center.trash` (active). The follow-up inspection also reports
-  `sidebar.workspaces.session.row.action` occupant `delete-center.delete`
-  (order 300, active).
+  `delete-center.trash` (active). The session-specific inspection reports
+  `sidebar.workspaces.session.menu.item` occupant
+  `delete-center.session-menu.delete` (order 500, active).
 - After the review fixes, `set_plugin` on `include:dsh-delete-center` with
   `enabled: true` returned `application: applied`; the two Client slot occupants
   remained active.
@@ -78,26 +77,31 @@ following issues, which this change set addresses:
 - running-work wording that no longer implies a recoverable archive step;
 - the target and consequence list included in `aria-describedby`, plus a focus
   trap that handles container or outside focus;
-- localized messages for known Host error codes and loopback gating of the menu
-  entries.
+- localized messages for known Host error codes; the write routes remain
+  loopback-only.
 
 The review could not observe rendered menus, focus return, or light/dark
 appearance because browser control was unavailable. Enumeration of specific
 active work (jobs, subagents, reminders) is also not implemented; the dialog
 states that the current turn and related background work are stopped.
 
-## Follow-up: session entry points
+## Follow-up: session right-click row
 
-The first delivered Client half exposed session deletion only through the
-session row's context menu. The follow-up adds two more entry points:
+After a session deletion action still did not appear in the right-click menu,
+the session entry moved off the generic context-menu provider:
 
-- a trash button in the row's quick-action strip
-  (`sidebar.workspaces.session.row.action`, order 300, after the built-in
-  archive and pin buttons);
-- a `Delete session permanently…` row in the open session's header `…` menu
-  (`sessionHeader` target), which also covers blank sessions whose row has no
-  `…` menu or hover actions.
+- the delete row now registers in `sidebar.workspaces.session.menu.item`, the
+  documented slot for external Session menu React rows. The session row's
+  right-click and `…` menus both render this slot.
+- the Client no longer hides the action behind a hostname check or relies on
+  the context menu's `afterContent` footer placement. The Host write routes
+  remain loopback-only and return a localized error otherwise.
+- the row renders a `role="menuitem"` danger button, dismisses the menu through
+  `useMenuOpenState`, and opens the existing confirmation dialog.
 
-The three menu contributions and the row slot registration were re-tested; the
-live row-slot occupant is active. The menus themselves still could not be
-clicked or visually inspected from this session.
+The earlier row-hover button and header-menu additions were removed, leaving
+the session row's right-click/`…` menu as the session deletion entry. Live slot
+inspection confirms `delete-center.session-menu.delete` is active in
+`sidebar.workspaces.session.menu.item`. The menu itself still could not be
+clicked or visually inspected from this session; blank session rows have no
+DSH row menu, so that entry is not available for them.
