@@ -1,0 +1,51 @@
+# dsh-delete-center
+
+> A local DeepSeek Harness (DSH) plugin that permanently deletes user-selected sessions and workspaces after explicit confirmation. It registers no agent-facing tool, and it never deletes workspace folders or project files.
+
+## Quick facts
+
+- Repository: https://github.com/NF000/dsh-delete-center
+- Package: dsh-delete-center (version 0.1.0)
+- Framework: DeepSeek Harness (DSH) / Cordis plugin
+- DSH requirement: `^0.3.0-rc.2`; verified against DSH `0.3.0-rc.2` on Windows
+- Node.js: `>= 20`
+- License: MIT
+- Languages: English and Simplified Chinese
+- Install from a checkout: `dsh plugin --profile desktop add ./dsh-delete-center`
+- Runtime dependencies: none
+
+## Docs
+
+- [English README](https://github.com/NF000/dsh-delete-center/blob/main/README.md)
+- [简体中文 README](https://github.com/NF000/dsh-delete-center/blob/main/README.zh.md)
+- [Verification notes](https://github.com/NF000/dsh-delete-center/blob/main/docs/VERIFICATION.md)
+- [package.json](https://github.com/NF000/dsh-delete-center/blob/main/package.json)
+
+## Features
+
+- Adds `Delete session permanently…` to a session row's right-click and `…` menus, at the bottom after the built-in Archive action.
+- Adds `Delete workspace and sessions permanently…` to workspace menus. It deletes every session the workspace lists, then removes the workspace registration.
+- Uses a DSH-themed confirmation dialog; failures stay visible in the dialog.
+- Deletion is a local, user-only action: the package registers no model-facing tool.
+- Session deletion removes the committed JSONL generations in that session directory, detaches it from every workspace, and keeps the archive marker so the sidebar hides the row immediately.
+- No recycle bin and no undo. Running-session in-memory state clears only after DSH restarts.
+
+## Routes
+
+- `POST /delete-center/session` — body `{ "sessionId": "<id>" }`
+- `POST /delete-center/workspace` — body `{ "workspaceId": "<id>" }`
+
+Both routes require loopback access, a same-origin POST, `content-type: application/json`, and the `x-dsh-delete-center: 1` header.
+
+## Important limits
+
+- DSH's JSONL session store is required; other storage backends are refused.
+- Workspace deletion leaves the workspace folder and project files untouched.
+- Deleting a session does not cascade to its forks or child sessions.
+- Image attachments are content-addressed and shared, so they are not purged.
+- A workspace deletion is not atomic; earlier member deletions are reported and remain deleted if a later member fails.
+- Blank session rows have no row menu, so the action is unavailable there.
+
+## 中文摘要
+
+dsh-delete-center 是 DeepSeek Harness（DSH）的本地插件，用于在用户确认后永久删除会话或工作区。它只在会话和工作区菜单中增加操作，不向智能体暴露删除工具；不会删除工作区文件夹和项目文件。要求 DSH `^0.3.0-rc.2`，只支持 JSONL 会话存储，删除不可恢复。

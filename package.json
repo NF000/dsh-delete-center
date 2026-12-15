@@ -1,14 +1,19 @@
 {
   "name": "dsh-delete-center",
   "version": "0.1.0",
-  "description": "Permanently delete DSH sessions and workspaces with confirmation.",
+  "description": "Permanently delete DeepSeek Harness (DSH) sessions and workspaces with explicit confirmation.",
   "license": "MIT",
   "author": "dsh-delete-center contributors",
   "type": "module",
   "keywords": [
     "dsh-plugin",
     "deepseek-harness",
+    "deepseek",
     "dsh",
+    "cordis",
+    "cordis-plugin",
+    "session-management",
+    "workspace-management",
     "session-delete",
     "workspace-delete"
   ],
@@ -32,6 +37,7 @@
     "icon.svg",
     "README.md",
     "README.zh.md",
+    "llms.txt",
     "docs/VERIFICATION.md",
     "LICENSE"
   ],
