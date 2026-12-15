@@ -11,6 +11,7 @@ destructive path without exposing it to agents.
 
 - **Session menus:** `Delete session permanently…` / `永久删除会话…`
   - Available from a session row's right-click menu and its `…` menu.
+  - Sits at the very bottom of the menu, after the built-in Archive action.
 - **Workspace menu:** `Delete workspace and sessions permanently…` /
   `永久删除工作区及会话…`
   - Available from a workspace row's `…` menu and its right-click menu.
@@ -97,9 +98,9 @@ id before removing anything.
 
 The Client half registers:
 
-- one `contextMenus` contribution (the `workspace` target);
-- one `sidebar.workspaces.session.menu.item` row (the session right-click and
-  `…` menus);
+- two `contextMenus` contributions (`session` and `workspace` targets); the
+  session action uses the menu's `afterContent` footer with order 1000, which
+  places it after the built-in Archive action at order 600;
 - a `contextMenu.icon` trash glyph;
 - a `shell.overlay` confirmation dialog using DSH theme tokens and locale.
 

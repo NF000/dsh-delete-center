@@ -292,59 +292,6 @@ window.__ModuleLoader__.load({
       }
     `
 
-    const MENU_CSS = `
-      .dsc-menuSep {
-        height: 0.5px;
-        margin: 3px 8px;
-        background: var(--dsw-alias-border-l2);
-      }
-      .dsc-menuItem {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        width: 100%;
-        min-height: var(--dsh-menu-row-height, 32px);
-        padding: 6px 8px;
-        border: none;
-        border-radius: var(--dsw-radius-md, 8px);
-        background: transparent;
-        cursor: pointer;
-        font-size: 13px;
-        line-height: 20px;
-        color: var(--dsw-alias-state-error-primary);
-        text-align: left;
-      }
-      @media (hover: hover) {
-        .dsc-menuItem:hover {
-          background: var(--dsw-alias-interactive-bg-hover-danger, color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent));
-        }
-      }
-      .dsc-menuItem:focus-visible {
-        background: var(--dsw-alias-interactive-bg-hover-danger, color-mix(in srgb, var(--dsw-alias-state-error-primary) 12%, transparent));
-        outline: none;
-      }
-      .dsc-menuIcon {
-        display: inline-flex;
-        flex: none;
-        width: 14px;
-        height: 14px;
-        align-items: center;
-        justify-content: center;
-        color: var(--dsw-alias-state-error-primary);
-      }
-      .dsc-menuIcon > svg {
-        width: 14px;
-        height: 14px;
-      }
-      .dsc-menuLabel {
-        flex: 1;
-        min-width: 0;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-    `
-
     /** Small panel state; the overlay, menus, and row button share it. */
     function createDialogStore() {
       let current = null
@@ -412,28 +359,6 @@ window.__ModuleLoader__.load({
         strokeWidth: 1.6,
         strokeLinecap: 'round',
       }))
-    }
-
-    function SessionDeleteMenuItem({ sessionId, displayTitle, useMenuOpenState, t, store }) {
-      const [, setMenuOpen] = useMenuOpenState()
-      return h(React.Fragment, null,
-        h('style', null, MENU_CSS),
-        h('div', { className: 'dsc-menuSep', role: 'separator' }),
-        h('button', {
-          type: 'button',
-          role: 'menuitem',
-          className: 'dsc-menuItem',
-          onClick: () => {
-            setMenuOpen(false)
-            store.open({
-              kind: 'session',
-              id: String(sessionId),
-              title: typeof displayTitle === 'string' ? displayTitle : '',
-            })
-          },
-        },
-        h('span', { className: 'dsc-menuIcon', 'aria-hidden': true }, h(TrashIcon, { size: 14 })),
-        h('span', { className: 'dsc-menuLabel' }, t('menu.session.delete'))))
     }
 
     function DeleteDialog({ target, t, notify, onClose }) {
@@ -636,16 +561,8 @@ window.__ModuleLoader__.load({
           }),
         }, DialogHost))
 
-        const offSessionMenu = ctx.slots.inject('sidebar.workspaces.session.menu.item', () => ctx.slots.register({
-          name: 'sidebar.workspaces.session.menu.item',
-          id: 'delete-center.session-menu.delete',
-          order: 500,
-          locale: NS,
-          inject: () => ({ t, store }),
-        }, SessionDeleteMenuItem))
-
         ctx.effect(() => () => {
-          for (const off of [offSessionMenu, offOverlay, offIcon]) {
+          for (const off of [offOverlay, offIcon]) {
             if (typeof off !== 'function') continue
             try {
               off()
@@ -653,13 +570,12 @@ window.__ModuleLoader__.load({
               // A collapsed slot declaration has already released its row.
             }
           }
-        }, 'delete center: release the dialog, icon, and session menu row')
+        }, 'delete center: release the dialog and icon')
 
         ctx.effect(() => ctx.contextMenus.register({
           id: 'delete-center.workspace.delete',
           target: 'workspace',
           order: 350,
-          observe: () => [ctx.locale],
           resolve: (target) => [{
             id: 'delete',
             label: t('menu.workspace.delete'),
@@ -676,6 +592,27 @@ window.__ModuleLoader__.load({
             },
           }],
         }), 'delete center: workspace menu')
+
+        ctx.effect(() => ctx.contextMenus.register({
+          id: 'delete-center.session.delete',
+          target: 'session',
+          order: 1000,
+          resolve: (target) => [{
+            id: 'delete',
+            label: t('menu.session.delete'),
+            icon: { key: ICON_KEY },
+            danger: true,
+            separatorBefore: true,
+            afterContent: true,
+            run: () => {
+              store.open({
+                kind: 'session',
+                id: String(target.sessionId),
+                title: typeof target.displayTitle === 'string' ? target.displayTitle : '',
+              })
+            },
+          }],
+        }), 'delete center: session menu')
       },
     }
   },
