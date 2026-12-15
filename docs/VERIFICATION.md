@@ -18,8 +18,8 @@ npm test
   workspace cascade and its partial-result reporting, loopback request guard,
   and serialized request handling.
 - Client tests load `client.js` through a stubbed module loader and verify the
-  workspace context-menu contribution, the session right-click/`…` row slot,
-  the row component's menu dismissal and dialog store handoff, icon
+  session and workspace context-menu contributions, the session action's
+  `afterContent`/order 1000 placement and dialog store handoff, icon
   registration, overlay registration, and locale dictionaries.
 
 ## Running installation
@@ -36,9 +36,7 @@ profile:
   and a link source to the local checkout.
 - Live Client slot inspection reports `shell.overlay` occupant
   `delete-center.dialog` (order 1000, active) and `contextMenu.icon` occupant
-  `delete-center.trash` (active). The session-specific inspection reports
-  `sidebar.workspaces.session.menu.item` occupant
-  `delete-center.session-menu.delete` (order 500, active).
+  `delete-center.trash` (active).
 - After the review fixes, `set_plugin` on `include:dsh-delete-center` with
   `enabled: true` returned `application: applied`; the two Client slot occupants
   remained active.
@@ -85,26 +83,21 @@ appearance because browser control was unavailable. Enumeration of specific
 active work (jobs, subagents, reminders) is also not implemented; the dialog
 states that the current turn and related background work are stopped.
 
-## Follow-up: session right-click row
+## Follow-up: session action at the menu bottom
 
-After a session deletion action still did not appear in the right-click menu,
-the session entry moved off the generic context-menu provider:
+The session delete row was visible above the built-in Archive action because the
+legacy React menu slot renders in the scrollable menu body. It moved back to a
+`contextMenus` data contribution with `afterContent: true` and order 1000, which
+places it in the pinned footer after the built-in Archive action at order 600.
+The row-hover, header-menu, and legacy-slot approaches were removed.
 
-- the delete row now registers in `sidebar.workspaces.session.menu.item`, the
-  documented slot for external Session menu React rows. The session row's
-  right-click and `…` menus both render this slot.
-- the Client no longer hides the action behind a hostname check or relies on
-  the context menu's `afterContent` footer placement. The Host write routes
-  remain loopback-only and return a localized error otherwise.
-- the row renders a `role="menuitem"` danger button, dismisses the menu through
-  `useMenuOpenState`, and opens the existing confirmation dialog.
-
-The earlier row-hover button and header-menu additions were removed, leaving
-the session row's right-click/`…` menu as the session deletion entry. Live slot
-inspection confirms `delete-center.session-menu.delete` is active in
-`sidebar.workspaces.session.menu.item`. The menu itself still could not be
-clicked or visually inspected from this session; blank session rows have no
-DSH row menu, so that entry is not available for them.
+Client-side hostname gating and the `observe` sources were dropped from the menu
+contributions; the Host write routes still enforce loopback and return the
+localized error otherwise. The Client test verifies the session contribution's
+target, order, `afterContent`, danger styling, icon, and dialog store handoff.
+Context-menu data contributions are not exposed by the Client slot inspection,
+so their installed visual placement was not directly observed. The icon and
+overlay slots remain active; blank session rows still have no DSH row menu.
 
 ## Follow-up: hide the deleted row immediately
 

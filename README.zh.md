@@ -10,6 +10,7 @@
 
 - **会话菜单：** `永久删除会话…` / `Delete session permanently…`
   - 会话行的右键菜单和 `…` 菜单中都有。
+  - 位于菜单最下面，排在自带的“归档”之后。
 - **工作区菜单：** `永久删除工作区及会话…` / `Delete workspace and sessions permanently…`
   - 工作区行的 `…` 菜单和右键菜单中都有。
 
@@ -78,8 +79,8 @@ Host 半侧注入 DSH 自带的 `webServer`、`workspaceController`、
 
 Client 半侧注册：
 
-- 一个 `contextMenus` 贡献（`workspace` 目标）；
-- 一个 `sidebar.workspaces.session.menu.item` 行（会话右键和 `…` 菜单）；
+- 两个 `contextMenus` 贡献（`session` 和 `workspace` 目标）；会话项使用菜单的
+  `afterContent` 底部区域，order 1000，排在 order 600 的自带“归档”之后；
 - 一个 `contextMenu.icon` 垃圾桶图标；
 - 一个使用 DSH 主题变量和 locale 的 `shell.overlay` 确认框。
 
