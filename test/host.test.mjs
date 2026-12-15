@@ -161,7 +161,7 @@ test('a symlinked session directory is refused', async (t) => {
   )
 })
 
-test('deleting a cold session archives, drains membership, removes logs, then unarchives', async (t) => {
+test('deleting a cold session archives, drains membership, removes logs, and stays hidden', async (t) => {
   const id = 'session-cold'
   const layout = await sessionLayout(t, id)
   const fake = fakeServices('ws-1', [id], { [id]: { kind: 'jsonl', path: layout.current } })
@@ -174,9 +174,9 @@ test('deleting a cold session archives, drains membership, removes logs, then un
   assert.equal(result.directoryRemoved, true)
   assert.deepEqual(fake.calls.archive, [{ sessionId: id, stopActivity: true }])
   assert.deepEqual(fake.calls.detach, [id])
-  assert.deepEqual(fake.calls.unarchive, [id])
+  assert.deepEqual(fake.calls.unarchive, [])
   assert.deepEqual(fake.workspace.sessionIds, [])
-  assert.deepEqual(fake.workspaceRegistry.archivedSessionIds, [])
+  assert.deepEqual(fake.workspaceRegistry.archivedSessionIds, [id])
   await assert.rejects(readFile(layout.current, 'utf8'), { code: 'ENOENT' })
 })
 
@@ -263,6 +263,7 @@ test('deleting a workspace deletes each listed session, then the registration', 
   assert.deepEqual(fake.calls.detach, [first, second])
   assert.deepEqual(fake.calls.workspaceDelete, [{ workspaceId: 'ws-1' }])
   assert.deepEqual(fake.workspace.sessionIds, [])
+  assert.deepEqual(fake.workspaceRegistry.archivedSessionIds, [first, second])
   await assert.rejects(readFile(firstLayout.current, 'utf8'), { code: 'ENOENT' })
   await assert.rejects(readFile(secondLayout.current, 'utf8'), { code: 'ENOENT' })
 })
@@ -327,7 +328,7 @@ test('a failed workspace registration removal reports that all sessions were del
     return true
   })
   await assert.rejects(readFile(layout.current, 'utf8'), { code: 'ENOENT' })
-  assert.deepEqual(fake.workspaceRegistry.archivedSessionIds, [])
+  assert.deepEqual(fake.workspaceRegistry.archivedSessionIds, [id])
 })
 
 test('the request guard requires loopback, POST, the package header, JSON, and same origin', () => {

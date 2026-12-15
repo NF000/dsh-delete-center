@@ -29,7 +29,8 @@ dialog.
 3. Removes every committed JSONL generation in that session's own directory
    (`session.jsonl`, `session.vN.jsonl`, and their `.zstd` variants).
 4. Detaches the session from every workspace account.
-5. Removes the archive marker when the session is no longer live.
+5. Keeps the session archived so the sidebar hides it immediately. The archive
+   marker is harmless once the logs are gone.
 
 The dialog's confirmation is final. There is no recycle bin and no undo.
 

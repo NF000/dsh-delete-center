@@ -305,11 +305,10 @@ export function createOperations(services) {
       }
 
       const live = agentOf(sessionId) !== undefined
-      if (!live) {
-        // The log is gone and the account was detached; clearing the archive
-        // marker also stops a later boot from carrying a dead id.
-        await workspaceRegistry.unarchiveSession(sessionId).catch(() => undefined)
-      }
+      // Keep the archive marker for both live and cold sessions. It is what
+      // hides the row from the sidebar immediately; the marker is harmless once
+      // the log is gone. A running Agent's in-memory state still needs a DSH
+      // restart to clear fully.
       return { deleted: true, sessionId, live, filesRemoved, directoryRemoved }
     } catch (error) {
       // A failed confirmation must not leave the session hidden or detached when
