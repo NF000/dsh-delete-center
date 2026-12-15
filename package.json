@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Permanently delete DSH sessions and workspaces with confirmation.",
   "license": "MIT",
+  "author": "dsh-delete-center contributors",
   "type": "module",
   "keywords": [
     "dsh-plugin",
@@ -53,5 +54,13 @@
         "@deepseek-ai/dsh-client-ui-workspace"
       ]
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NF000/dsh-delete-center.git"
+  },
+  "homepage": "https://github.com/NF000/dsh-delete-center#readme",
+  "bugs": {
+    "url": "https://github.com/NF000/dsh-delete-center/issues"
   }
 }
