@@ -17,9 +17,11 @@ npm test
   removal, archive and membership restoration after a failed delete, the
   workspace cascade and its partial-result reporting, loopback request guard,
   and serialized request handling.
-- Client tests load `client.js` through a stubbed module loader and verify the two
-  context-menu contributions, icon registration, overlay registration, locale
-  dictionaries, dialog store handoff, and local-page gating.
+- Client tests load `client.js` through a stubbed module loader and verify the
+  three context-menu contributions (`session`, `sessionHeader`, `workspace`),
+  the session-row hover button registration, icon registration, overlay
+  registration, locale dictionaries, dialog store handoff, and local-page
+  gating.
 
 ## Running installation
 
@@ -35,7 +37,9 @@ profile:
   and a link source to the local checkout.
 - Live Client slot inspection reports `shell.overlay` occupant
   `delete-center.dialog` (order 1000, active) and `contextMenu.icon` occupant
-  `delete-center.trash` (active).
+  `delete-center.trash` (active). The follow-up inspection also reports
+  `sidebar.workspaces.session.row.action` occupant `delete-center.delete`
+  (order 300, active).
 - After the review fixes, `set_plugin` on `include:dsh-delete-center` with
   `enabled: true` returned `application: applied`; the two Client slot occupants
   remained active.
@@ -81,3 +85,19 @@ The review could not observe rendered menus, focus return, or light/dark
 appearance because browser control was unavailable. Enumeration of specific
 active work (jobs, subagents, reminders) is also not implemented; the dialog
 states that the current turn and related background work are stopped.
+
+## Follow-up: session entry points
+
+The first delivered Client half exposed session deletion only through the
+session row's context menu. The follow-up adds two more entry points:
+
+- a trash button in the row's quick-action strip
+  (`sidebar.workspaces.session.row.action`, order 300, after the built-in
+  archive and pin buttons);
+- a `Delete session permanently…` row in the open session's header `…` menu
+  (`sessionHeader` target), which also covers blank sessions whose row has no
+  `…` menu or hover actions.
+
+The three menu contributions and the row slot registration were re-tested; the
+live row-slot occupant is active. The menus themselves still could not be
+clicked or visually inspected from this session.

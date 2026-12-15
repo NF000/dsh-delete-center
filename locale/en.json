@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Workspace and session deletion",
-    "description": "Adds “Delete session permanently…” and “Delete workspace and sessions permanently…” to the session and workspace menus in the sidebar. Deleting a session stops its running work, removes its JSONL session logs from disk, and removes it from every workspace. Deleting a workspace deletes every session it lists, then removes the workspace registration. Workspace folders and project files are always kept, and these actions cannot be undone. Works only over loopback and with JSONL session storage; a running session’s in-memory state is cleared only after the app restarts. Use the built-in “Delete workspace” to remove the registration while keeping its sessions."
+    "description": "Adds a hover trash button to each session row and offers “Delete session permanently…” in the session row and open-session header menus, plus “Delete workspace and sessions permanently…” in the workspace menu. Deleting a session stops its running work, removes its JSONL session logs from disk, and removes it from every workspace. Deleting a workspace deletes every session it lists, then removes the workspace registration. Workspace folders and project files are always kept, and these actions cannot be undone. Works only over loopback and with JSONL session storage; a running session’s in-memory state is cleared only after the app restarts. Use the built-in “Delete workspace” to remove the registration while keeping its sessions."
   }
 }
