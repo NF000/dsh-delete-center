@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+coverage/
+.test-tmp/
+*.log
+*.tgz
+.env*
+.DS_Store
+Thumbs.db
