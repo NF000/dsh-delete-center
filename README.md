@@ -1,126 +1,136 @@
-# Delete Center for DeepSeek Harness
+# dsh-delete-center
 
-English | [中文](README.zh.md)
+**English** | [简体中文](README.zh.md)
 
-Permanent, user-confirmed deletion for DSH sessions and workspaces. The shipped
-DSH surfaces intentionally keep Workspace removal non-destructive and offer
-archive instead of delete for sessions; this plugin adds the explicitly
-destructive path without exposing it to agents.
+[![CI](https://github.com/NF000/dsh-delete-center/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NF000/dsh-delete-center/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.2-4f6ef7)](package.json)
+[![Node](https://img.shields.io/badge/Node-%3E%3D20-339933)](package.json)
 
-## What it adds
+![dsh-delete-center icon](icon.svg)
 
-- **Session menus:** `Delete session permanently…` / `永久删除会话…`
-  - Available from a session row's right-click menu and its `…` menu.
-  - Sits at the very bottom of the menu, after the built-in Archive action.
-- **Workspace menu:** `Delete workspace and sessions permanently…` /
-  `永久删除工作区及会话…`
-  - Available from a workspace row's `…` menu and its right-click menu.
+**Permanently delete DeepSeek Harness sessions and workspaces — only after you confirm.**
 
-Selecting either action opens a host-themed confirmation dialog. The deletion
-runs only after the final button is pressed, and a failure stays visible in the
-dialog.
+`dsh-delete-center` is a local plugin for DeepSeek Harness (DSH). DSH intentionally keeps workspace deletion non-destructive and offers Archive instead of Delete for sessions. This plugin adds the explicit, user-confirmed destructive path for both, without exposing deletion to agents.
 
-## What each action does
+## Highlights
 
-### Delete session permanently
+- **Session deletion** — `Delete session permanently…` in a session row's right-click and `…` menus, at the bottom after the built-in **Archive** action.
+- **Workspace cascade** — `Delete workspace and sessions permanently…` deletes every session the workspace currently lists, then removes the workspace registration.
+- **Confirmation first** — a DSH-themed dialog; nothing runs until the final confirm, and a failure stays visible in the dialog.
+- **Local and user-only** — no model-facing tool, no remote write path, no telemetry.
+- **Narrow scope** — deleting a session never cascades to its forks or children; workspace folders and project files are never touched.
 
-1. Stops and archives the session, including its running turn and work its
-   activity providers report.
-2. Waits briefly for a live agent to become idle.
-3. Removes every committed JSONL generation in that session's own directory
-   (`session.jsonl`, `session.vN.jsonl`, and their `.zstd` variants).
-4. Detaches the session from every workspace account.
-5. Keeps the session archived so the sidebar hides it immediately. The archive
-   marker is harmless once the logs are gone.
+> [!WARNING]
+> Deletion is permanent. There is no recycle bin and no undo.
 
-The dialog's confirmation is final. There is no recycle bin and no undo.
+## Install
 
-### Delete workspace and sessions permanently
+Requires DSH `^0.3.0-rc.2` and Node.js `>= 20`.
 
-1. Deletes every session the workspace currently lists, using the session flow
-   above.
-2. Removes the workspace registration.
+From a checkout:
 
-The workspace folder and all project files are always left untouched. Use the
-built-in `Delete workspace` action when you only want to remove the
-registration and keep its sessions.
+```sh
+git clone https://github.com/NF000/dsh-delete-center.git
+dsh plugin --profile desktop add ./dsh-delete-center
+```
+
+Or point at an existing checkout:
+
+```sh
+dsh plugin --profile desktop add D:\path\to\dsh-delete-center
+```
+
+Restart DSH, open **Plugins**, and enable **Workspace and session deletion** if it is not already enabled.
 
 ## Usage
 
-1. Open the Plugins page and enable **Workspace and session deletion**.
-2. In the sidebar, right-click a session row (or open its `…` menu) and choose
-   **Delete session permanently…**.
-3. To remove a project and its recorded sessions, open the workspace row's menu
-   (or right-click it) and choose **Delete workspace and sessions
-   permanently…**.
-4. Review the dialog and confirm.
+1. In the sidebar, right-click a session row (or open its `…` menu) and choose **Delete session permanently…**.
+2. To remove a workspace and the sessions it lists, open the workspace row's menu and choose **Delete workspace and sessions permanently…**.
+3. Review the confirmation dialog and press its final delete button.
 
-The labels are localized in Chinese and English.
+Both labels and the dialog are localized in English and Simplified Chinese. DSH hides the row menu for blank sessions, so the session action is not available there.
 
-## Requirements and limitations
+## What gets deleted
 
-- **DSH:** `0.3.0-rc.2` or a later `0.3.x` release (`engines.dsh` is
-  `^0.3.0-rc.2`).
-- **Storage:** JSONL session persistence, which is the default and the only
-  backend whose per-session directory layout this plugin deletes. A session on
-  another backend is refused with an `unsupported-storage` error.
-- **Local page only:** the write routes accept only loopback, same-origin POST
-  requests with the plugin's own header. A remote browser or another machine
-  cannot invoke them.
-- **Running sessions:** DSH `0.3.0-rc.2` has no per-session Agent dispose API.
-  A running session is stopped, archived, detached, and has its logs removed
-  immediately, but the live host process keeps that Agent's in-memory state
-  until DSH restarts. Restart DSH to clear it completely. The row is hidden
-  from the normal sidebar as soon as the archive write commits.
-- **Scope:** deleting one session does not cascade to its forks or child
-  sessions. Deleting one workspace does not touch sessions that are not in its
-  current account. Workspace deletion is not atomic: if one member fails, the
-  earlier members stay deleted and the workspace registration remains; the
-  dialog reports how many sessions were already removed.
-- **Blank sessions:** DSH hides a blank session row's right-click menu and
-  `…` menu, so this plugin's session deletion is not available there.
-- **Attachments:** image attachments are content-addressed and shared across
-  sessions, so their store is not purged.
-- **Other files:** session-owned directories containing files outside the
-  committed session-log generations keep those files; the plugin removes only
-  the log generations and removes the directory only when it becomes empty.
-- **No agent tools:** deletion remains a user-only action. The package registers
-  no model-facing tool.
-- **No recycle bin:** every confirmation is permanent.
+### Sessions
+
+1. Stops and archives the session, including its running turn and the work its activity providers report.
+2. Waits briefly for a live agent to become idle.
+3. Removes every committed JSONL generation in the session's own directory (`session.jsonl`, `session.vN.jsonl`, and their `.zstd` variants).
+4. Detaches the session from every workspace's session list.
+5. Keeps the archive marker, so the sidebar hides the row immediately. The marker is harmless once the logs are gone.
+
+### Workspaces
+
+1. Deletes every session the workspace currently lists, using the session flow above.
+2. Removes the workspace registration.
+
+## What stays
+
+- The workspace folder and every project file.
+- Sessions not in that workspace's current session list.
+- A deleted session's forks and child sessions.
+- Image attachments: their store is content-addressed and shared across sessions.
+- Files inside the session directory that are not committed log generations; the directory itself is removed only when it becomes empty.
+
+Use DSH's built-in **Delete workspace** when you want to remove only the registration and keep its sessions.
 
 ## How it works
 
-The Host half injects the shipped `webServer`, `workspaceController`,
-`workspaceRegistry`, `sessionPersistence`, and optional `agents` services. It
-registers two routes under `/delete-center`, serializes them through one queue,
-and verifies that a session log path still belongs to the exact encoded session
-id before removing anything.
+The Host half is a Cordis plugin that injects the shipped `webServer`, `workspaceController`, `workspaceRegistry`, `sessionPersistence` and optional `agents` services. It registers two routes under `/delete-center`, serializes them through one queue, and verifies that a session log path still belongs to the exact encoded session id before removing anything.
 
 The Client half registers:
 
-- two `contextMenus` contributions (`session` and `workspace` targets); the
-  session action uses the menu's `afterContent` footer with order 1000, which
-  places it after the built-in Archive action at order 600;
+- two `contextMenus` contributions (`session` and `workspace` targets); the session action uses the menu's `afterContent` footer with order 1000, which places it after the built-in Archive action at order 600;
 - a `contextMenu.icon` trash glyph;
 - a `shell.overlay` confirmation dialog using DSH theme tokens and locale.
+
+No DSH files are patched; the plugin uses the Host services and Client slots directly.
+
+## Routes
+
+| Method | Route | Request body | Purpose |
+| --- | --- | --- | --- |
+| `POST` | `/delete-center/session` | `{ "sessionId": "<id>" }` | Permanently delete one session |
+| `POST` | `/delete-center/workspace` | `{ "workspaceId": "<id>" }` | Delete the workspace's listed sessions, then its registration |
+
+Both routes accept only loopback, same-origin POST requests with `content-type: application/json` and the `x-dsh-delete-center: 1` header. They are not exposed to agents.
+
+## Requirements and limitations
+
+- **DSH:** `0.3.0-rc.2` or a later `0.3.x` release (`engines.dsh` is `^0.3.0-rc.2`). Verified against DSH `0.3.0-rc.2` on Windows.
+- **Storage:** JSONL session persistence, the default and the only backend whose per-session directory layout this plugin deletes. Sessions on another backend are refused with `unsupported-storage`.
+- **Local page only:** the write routes reject non-loopback hosts, non-POST methods, cross-origin requests, non-JSON bodies and missing write headers.
+- **Running sessions:** DSH `0.3.0-rc.2` has no per-session Agent dispose API. A running session is stopped, archived, detached and stripped of its logs immediately, but the live host process keeps that Agent's in-memory state until DSH restarts. Restart DSH to clear it completely; the sidebar row is hidden as soon as the archive write commits.
+- **Workspace deletion is not atomic:** if one member fails, earlier members stay deleted, the workspace registration remains, and the dialog reports how many sessions were already removed.
+- **No agent tools:** the package registers no model-facing tool; deletion is always a user action.
+- **No recycle bin:** every confirmation is permanent.
 
 ## Development
 
 ```sh
-npm run check
-npm test
+npm run verify
 ```
 
-The tests cover the encoded-path safety check, JSONL log removal, archive and
-restore behavior around a failed delete, workspace cascade deletion, the
-loopback request guard, and the Client slot/menu wiring. The package has no
-runtime dependencies beyond Node built-ins and the host-supplied React.
+The tests cover the encoded-path safety check, JSONL log removal, archive and restore behavior around a failed delete, workspace cascade deletion, the loopback request guard, and the Client slot/menu wiring. The package has no runtime dependencies beyond Node.js built-ins and the Host-provided React.
 
-## Verification status
+## Verification
 
-See [Verification](docs/VERIFICATION.md) for the checks performed in the
-running DSH installation and what remained unverified.
+See [Verification](docs/VERIFICATION.md) for the checks performed in the running DSH installation and what remained unverified.
+
+## Contributing
+
+Issues and pull requests are welcome. Run `npm run verify` before opening a PR, and describe the DSH version and platform you tested.
+
+## AI / LLM index
+
+A concise machine-readable overview for AI assistants and search tools is available in [llms.txt](llms.txt).
+
+## Related
+
+- [dsh-skills-atlas](https://github.com/NF000/dsh-skills-atlas) — a focused Skills manager for DSH.
 
 ## License
 
-MIT
+[MIT](LICENSE). Not affiliated with DeepSeek; "DeepSeek" and its marks belong to their owner.
