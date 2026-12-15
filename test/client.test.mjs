@@ -1,7 +1,27 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 
-test('the Client half registers localized menus, a row button, an icon, and a confirmation overlay', async () => {
+function findByType(node, type, predicate = () => true) {
+  if (node === null || node === undefined || typeof node === 'string') return undefined
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findByType(child, type, predicate)
+      if (found !== undefined) return found
+    }
+    return undefined
+  }
+  if (node.type === type && predicate(node)) return node
+  return findByType(node.children, type, predicate)
+}
+
+function textOf(node) {
+  if (node === null || node === undefined || typeof node === 'boolean') return ''
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join('')
+  return textOf(node.children)
+}
+
+test('the Client half registers a right-click session row, a workspace menu, an icon, and a dialog', async () => {
   let loaded
   globalThis.window = {
     __ModuleLoader__: {
@@ -9,15 +29,13 @@ test('the Client half registers localized menus, a row button, an icon, and a co
         loaded = module
       },
     },
-    location: {
-      hostname: '127.0.0.1',
-    },
   }
   await import('../client.js')
   assert.equal(loaded.id, 'dsh-delete-center')
 
   const React = {
-    createElement: () => null,
+    Fragment: 'Fragment',
+    createElement: (type, props, ...children) => ({ type, props: props ?? {}, children }),
     useState: (initial) => [initial, () => {}],
     useEffect: () => {},
     useRef: (initial) => ({ current: initial }),
@@ -85,75 +103,73 @@ test('the Client half registers localized menus, a row button, an icon, and a co
   const dictionary = dictionaries['dsh-delete-center']
   assert.deepEqual(Object.keys(dictionary.zh).sort(), Object.keys(dictionary.en).sort())
 
-  assert.equal(menuContributions.length, 3)
-  const byTarget = Object.fromEntries(menuContributions.map((contribution) => [contribution.target, contribution]))
-  assert.equal(byTarget.session.id, 'delete-center.session.delete')
-  assert.equal(byTarget.sessionHeader.id, 'delete-center.sessionHeader.delete')
-  assert.equal(byTarget.workspace.id, 'delete-center.workspace.delete')
-  assert.equal(byTarget.session.order, 650)
-  assert.equal(byTarget.sessionHeader.order, 300)
-  assert.equal(byTarget.workspace.order, 350)
-  assert.deepEqual(byTarget.session.observe(), [locale])
-  assert.deepEqual(byTarget.sessionHeader.observe(), [locale])
-  assert.deepEqual(byTarget.workspace.observe(), [locale])
+  assert.equal(menuContributions.length, 1)
+  const workspace = menuContributions[0]
+  assert.equal(workspace.id, 'delete-center.workspace.delete')
+  assert.equal(workspace.target, 'workspace')
+  assert.equal(workspace.order, 350)
+  assert.deepEqual(workspace.observe(), [locale])
 
   const overlay = slotRegistrations.find((entry) => entry.options.name === 'shell.overlay')
   const icon = slotRegistrations.find((entry) => entry.options.name === 'contextMenu.icon')
-  const rowAction = slotRegistrations.find((entry) => entry.options.name === 'sidebar.workspaces.session.row.action')
+  const sessionMenu = slotRegistrations.find((entry) => entry.options.name === 'sidebar.workspaces.session.menu.item')
   assert.equal(overlay.options.id, 'delete-center.dialog')
   assert.equal(overlay.options.order, 1000)
   assert.equal(overlay.options.locale, 'dsh-delete-center')
   assert.equal(typeof overlay.component, 'function')
   assert.equal(icon.options.key, 'delete-center.trash')
   assert.equal(typeof icon.component, 'function')
-  assert.equal(rowAction.options.id, 'delete-center.delete')
-  assert.equal(rowAction.options.order, 300)
-  assert.equal(rowAction.options.locale, 'dsh-delete-center')
-  assert.equal(typeof rowAction.component, 'function')
+  assert.equal(sessionMenu.options.id, 'delete-center.session-menu.delete')
+  assert.equal(sessionMenu.options.order, 500)
+  assert.equal(sessionMenu.options.locale, 'dsh-delete-center')
+  assert.equal(typeof sessionMenu.component, 'function')
 
   const injected = overlay.options.inject()
   assert.equal(typeof injected.t, 'function')
   assert.equal(typeof injected.store.get, 'function')
   assert.equal(injected.store.get(), null)
-  const rowInjected = rowAction.options.inject()
-  assert.equal(typeof rowInjected.t, 'function')
-  assert.equal(rowInjected.store, injected.store)
 
-  const signal = new AbortController().signal
-  const sessionActions = await byTarget.session.resolve({
+  const sessionInjected = sessionMenu.options.inject()
+  assert.equal(typeof sessionInjected.t, 'function')
+  assert.equal(sessionInjected.store, injected.store)
+
+  let menuOpen = true
+  const menuWrites = []
+  const rowElement = sessionMenu.component({
     sessionId: 'session-1',
-    displayTitle: '',
-  }, signal)
-  assert.equal(sessionActions.length, 1)
-  assert.equal(sessionActions[0].label, '永久删除会话…')
-  assert.equal(sessionActions[0].danger, true)
-  assert.equal(sessionActions[0].icon.key, 'delete-center.trash')
-  assert.equal(sessionActions[0].afterContent, true)
-  sessionActions[0].run()
+    displayTitle: 'Example session',
+    useMenuOpenState: () => [menuOpen, (open) => {
+      menuOpen = open
+      menuWrites.push(open)
+    }],
+    t: sessionInjected.t,
+    store: sessionInjected.store,
+  })
+  const rowButton = findByType(rowElement, 'button', (node) => node.props.role === 'menuitem')
+  assert.ok(rowButton, 'the session menu row is a menuitem button')
+  assert.match(textOf(rowElement), /永久删除会话…/)
+  rowButton.props.onClick()
+  assert.equal(menuOpen, false)
+  assert.deepEqual(menuWrites, [false])
   assert.deepEqual(injected.store.get(), {
     kind: 'session',
     id: 'session-1',
-    title: '',
+    title: 'Example session',
     token: 1,
   })
   injected.store.close()
   assert.equal(injected.store.get(), null)
 
   language = 'en'
-  const sessionEnglish = await byTarget.session.resolve({
-    sessionId: 'session-1',
-    displayTitle: 'Example',
-  }, signal)
-  assert.equal(sessionEnglish[0].label, 'Delete session permanently…')
-
-  const workspaceActions = await byTarget.workspace.resolve({
+  const workspaceActions = await workspace.resolve({
     workspaceId: 'workspace-1',
     path: 'D:\\project\\example',
     displayTitle: 'Example',
-  }, signal)
+  }, new AbortController().signal)
   assert.equal(workspaceActions.length, 1)
   assert.equal(workspaceActions[0].label, 'Delete workspace and sessions permanently…')
   assert.equal(workspaceActions[0].danger, true)
+  assert.equal(workspaceActions[0].icon.key, 'delete-center.trash')
   workspaceActions[0].run()
   assert.deepEqual(injected.store.get(), {
     kind: 'workspace',
@@ -163,36 +179,7 @@ test('the Client half registers localized menus, a row button, an icon, and a co
     token: 2,
   })
 
-  const headerActions = await byTarget.sessionHeader.resolve({
-    sessionId: 'session-1',
-  }, signal)
-  assert.equal(headerActions.length, 1)
-  assert.equal(headerActions[0].label, 'Delete session permanently…')
-  assert.equal(headerActions[0].danger, true)
-  headerActions[0].run()
-  assert.deepEqual(injected.store.get(), {
-    kind: 'session',
-    id: 'session-1',
-    title: '',
-    fromHeader: true,
-    token: 3,
-  })
-
   assert.equal(injected.t('toast.workspaceDeleted', { count: '2' }), 'Workspace and 2 session histories deleted')
   injected.notify('deleted', true)
   assert.deepEqual(notifications, [{ text: 'deleted', success: true }])
-
-  globalThis.window.location.hostname = 'example.com'
-  assert.deepEqual(await byTarget.session.resolve({
-    sessionId: 'session-1',
-    displayTitle: 'Example',
-  }, signal), [])
-  assert.deepEqual(await byTarget.workspace.resolve({
-    workspaceId: 'workspace-1',
-    path: 'D:\\project\\example',
-    displayTitle: 'Example',
-  }, signal), [])
-  assert.deepEqual(await byTarget.sessionHeader.resolve({
-    sessionId: 'session-1',
-  }, signal), [])
 })
