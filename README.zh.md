@@ -149,3 +149,7 @@ npm run verify
 ## 许可证
 
 [MIT](LICENSE)。非 DeepSeek 官方产品；DeepSeek 及其标识归其所有者。
+
+## 收录授权
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。

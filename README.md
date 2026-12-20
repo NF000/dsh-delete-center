@@ -149,3 +149,9 @@ A concise machine-readable overview for AI assistants and search tools is availa
 ## License
 
 [MIT](LICENSE). Not affiliated with DeepSeek; "DeepSeek" and its marks belong to their owner.
+
+## Listing authorization
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display plugin information on that site.
