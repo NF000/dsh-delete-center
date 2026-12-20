@@ -6,6 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.2-4f6ef7)](package.json)
 [![Node](https://img.shields.io/badge/Node-%3E%3D20-339933)](package.json)
+[![npm](https://img.shields.io/npm/v/dsh-delete-center.svg)](https://www.npmjs.com/package/dsh-delete-center)
 
 ![dsh-delete-center icon](icon.svg)
 
@@ -24,11 +25,25 @@
 > [!WARNING]
 > Deletion is permanent. There is no recycle bin and no undo.
 
+## Screenshots
+
+![The session context menu with the permanent delete action](docs/screenshots/session-menu.png)
+
+![The permanent session deletion confirmation dialog](docs/screenshots/session-dialog.png)
+
 ## Install
 
 Requires DSH `^0.3.0-rc.2` and Node.js `>= 20`.
 
-From a checkout:
+From npm:
+
+```sh
+dsh plugin --profile desktop add dsh-delete-center
+```
+
+Use your own profile name instead of `desktop` if needed (for example, `web`).
+
+Or from a checkout:
 
 ```sh
 git clone https://github.com/NF000/dsh-delete-center.git

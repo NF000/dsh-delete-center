@@ -6,12 +6,13 @@
 
 - Repository: https://github.com/NF000/dsh-delete-center
 - Package: dsh-delete-center (version 0.1.0)
+- npm: https://www.npmjs.com/package/dsh-delete-center
 - Framework: DeepSeek Harness (DSH) / Cordis plugin
 - DSH requirement: `^0.3.0-rc.2`; verified against DSH `0.3.0-rc.2` on Windows
 - Node.js: `>= 20`
 - License: MIT
 - Languages: English and Simplified Chinese
-- Install from a checkout: `dsh plugin --profile desktop add ./dsh-delete-center`
+- Install: `dsh plugin --profile desktop add dsh-delete-center`
 - Runtime dependencies: none
 
 ## Docs

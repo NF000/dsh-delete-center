@@ -39,6 +39,7 @@
     "README.zh.md",
     "llms.txt",
     "docs/VERIFICATION.md",
+    "docs/screenshots/*.png",
     "LICENSE"
   ],
   "scripts": {

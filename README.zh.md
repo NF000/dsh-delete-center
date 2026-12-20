@@ -6,6 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.2-4f6ef7)](package.json)
 [![Node](https://img.shields.io/badge/Node-%3E%3D20-339933)](package.json)
+[![npm](https://img.shields.io/npm/v/dsh-delete-center.svg)](https://www.npmjs.com/package/dsh-delete-center)
 
 ![dsh-delete-center 图标](icon.svg)
 
@@ -24,11 +25,25 @@
 > [!WARNING]
 > 删除是永久操作，没有回收站，也无法撤销。
 
+## 界面截图
+
+![会话右键菜单中的永久删除入口](docs/screenshots/session-menu.png)
+
+![永久删除会话确认框](docs/screenshots/session-dialog.png)
+
 ## 安装
 
 需要 DSH `^0.3.0-rc.2` 和 Node.js `>= 20`。
 
-从源码目录安装：
+从 npm 安装：
+
+```sh
+dsh plugin --profile desktop add dsh-delete-center
+```
+
+如果 `desktop` 不是你的 profile 名，换成实际名称即可（例如浏览器版用 `web`）。
+
+或者从源码目录安装：
 
 ```sh
 git clone https://github.com/NF000/dsh-delete-center.git
