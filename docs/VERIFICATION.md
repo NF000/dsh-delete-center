@@ -113,3 +113,13 @@ The Client's `session-not-found` message now also tells the user to refresh to
 clear any residual row. Host tests assert that a deleted session stays in
 `archivedSessionIds`, and that a failed delete still restores the prior archive
 state.
+
+## DSH 0.4 compatibility check
+
+On 2026-12-28, version 0.1.1 was loaded in an isolated `web` profile on Windows
+against DSH `0.4.0-rc.1`. The workspace context menu and its confirmation dialog
+rendered, and the workspace route deleted the workspace registration and its one
+stored session (HTTP 200, one deleted session). The workspace directory remained
+on disk. The session row menu was not exercised because DSH hides row menus for
+blank sessions; the shared session deletion path is covered by the test suite.
+`engines.dsh` now accepts `^0.3.0-rc.2 || ^0.4.0-rc.1`.

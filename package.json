@@ -1,6 +1,6 @@
 {
   "name": "dsh-delete-center",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Permanently delete DeepSeek Harness (DSH) sessions and workspaces with explicit confirmation.",
   "license": "MIT",
   "author": "dsh-delete-center contributors",
@@ -18,7 +18,7 @@
     "workspace-delete"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.2",
+    "dsh": "^0.3.0-rc.2 || ^0.4.0-rc.1",
     "node": ">=20"
   },
   "exports": {

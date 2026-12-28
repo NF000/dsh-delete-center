@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/NF000/dsh-delete-center/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NF000/dsh-delete-center/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.2-4f6ef7)](package.json)
+[![DSH](https://img.shields.io/badge/DSH-0.3.x%20%7C%200.4.x-4f6ef7)](package.json)
 [![Node](https://img.shields.io/badge/Node-%3E%3D20-339933)](package.json)
 [![npm](https://img.shields.io/npm/v/dsh-delete-center.svg)](https://www.npmjs.com/package/dsh-delete-center)
 
@@ -33,7 +33,7 @@
 
 ## Install
 
-Requires DSH `^0.3.0-rc.2` and Node.js `>= 20`.
+Requires DSH `^0.3.0-rc.2 || ^0.4.0-rc.1` and Node.js `>= 20`.
 
 From npm:
 
@@ -114,7 +114,7 @@ Both routes accept only loopback, same-origin POST requests with `content-type: 
 
 ## Requirements and limitations
 
-- **DSH:** `0.3.0-rc.2` or a later `0.3.x` release (`engines.dsh` is `^0.3.0-rc.2`). Verified against DSH `0.3.0-rc.2` on Windows.
+- **DSH:** `^0.3.0-rc.2 || ^0.4.0-rc.1`. Verified against DSH `0.3.0-rc.2` and `0.4.0-rc.1` on Windows.
 - **Storage:** JSONL session persistence, the default and the only backend whose per-session directory layout this plugin deletes. Sessions on another backend are refused with `unsupported-storage`.
 - **Local page only:** the write routes reject non-loopback hosts, non-POST methods, cross-origin requests, non-JSON bodies and missing write headers.
 - **Running sessions:** DSH `0.3.0-rc.2` has no per-session Agent dispose API. A running session is stopped, archived, detached and stripped of its logs immediately, but the live host process keeps that Agent's in-memory state until DSH restarts. Restart DSH to clear it completely; the sidebar row is hidden as soon as the archive write commits.

@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/NF000/dsh-delete-center/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NF000/dsh-delete-center/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![DSH](https://img.shields.io/badge/DSH-%5E0.3.0--rc.2-4f6ef7)](package.json)
+[![DSH](https://img.shields.io/badge/DSH-0.3.x%20%7C%200.4.x-4f6ef7)](package.json)
 [![Node](https://img.shields.io/badge/Node-%3E%3D20-339933)](package.json)
 [![npm](https://img.shields.io/npm/v/dsh-delete-center.svg)](https://www.npmjs.com/package/dsh-delete-center)
 
@@ -33,7 +33,7 @@
 
 ## 安装
 
-需要 DSH `^0.3.0-rc.2` 和 Node.js `>= 20`。
+需要 DSH `^0.3.0-rc.2 || ^0.4.0-rc.1` 和 Node.js `>= 20`。
 
 从 npm 安装：
 
@@ -114,7 +114,7 @@ Client 半侧注册：
 
 ## 环境要求与限制
 
-- **DSH：** `0.3.0-rc.2` 或后续 `0.3.x`（`engines.dsh` 为 `^0.3.0-rc.2`）。已在 Windows 上的 DSH `0.3.0-rc.2` 验证。
+- **DSH：** `^0.3.0-rc.2 || ^0.4.0-rc.1`。已在 Windows 上的 DSH `0.3.0-rc.2` 和 `0.4.0-rc.1` 验证。
 - **存储：** JSONL 会话存储（DSH 默认，也是本插件能安全识别目录布局的唯一后端）。其他后端的会话会以 `unsupported-storage` 拒绝。
 - **仅本机页面：** 写路由拒绝非回环 Host、非 POST、跨站请求、非 JSON 请求体和缺少专用请求头的请求。
 - **运行中的会话：** DSH `0.3.0-rc.2` 没有按会话释放 Agent 的公开接口。运行中的会话会立即被停止、归档、从工作区会话清单中移除并删除日志，但当前宿主进程仍保留该 Agent 的内存状态，直到重启 DSH 才会彻底清除。归档写入成功后侧栏立即隐藏该行；要完全清除内存状态请重启 DSH。

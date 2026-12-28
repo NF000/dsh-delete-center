@@ -5,10 +5,10 @@
 ## Quick facts
 
 - Repository: https://github.com/NF000/dsh-delete-center
-- Package: dsh-delete-center (version 0.1.0)
+- Package: dsh-delete-center (version 0.1.1)
 - npm: https://www.npmjs.com/package/dsh-delete-center
 - Framework: DeepSeek Harness (DSH) / Cordis plugin
-- DSH requirement: `^0.3.0-rc.2`; verified against DSH `0.3.0-rc.2` on Windows
+- DSH requirement: `^0.3.0-rc.2 || ^0.4.0-rc.1`; verified against DSH `0.3.0-rc.2` and `0.4.0-rc.1` on Windows
 - Node.js: `>= 20`
 - License: MIT
 - Languages: English and Simplified Chinese
@@ -49,4 +49,4 @@ Both routes require loopback access, a same-origin POST, `content-type: applicat
 
 ## 中文摘要
 
-dsh-delete-center 是 DeepSeek Harness（DSH）的本地插件，用于在用户确认后永久删除会话或工作区。它只在会话和工作区菜单中增加操作，不向智能体暴露删除工具；不会删除工作区文件夹和项目文件。要求 DSH `^0.3.0-rc.2`，只支持 JSONL 会话存储，删除不可恢复。
+dsh-delete-center 是 DeepSeek Harness（DSH）的本地插件，用于在用户确认后永久删除会话或工作区。它只在会话和工作区菜单中增加操作，不向智能体暴露删除工具；不会删除工作区文件夹和项目文件。要求 DSH `^0.3.0-rc.2 || ^0.4.0-rc.1`，只支持 JSONL 会话存储，删除不可恢复。
